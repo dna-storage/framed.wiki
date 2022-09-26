@@ -7,3 +7,5 @@
 ## Fault Injection Models
 
 ## Strand Distribution Models
+
+# Collecting Data
