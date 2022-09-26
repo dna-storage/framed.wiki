@@ -1,4 +1,4 @@
-# Fault Injection
+# Configuring Fault Injection Runs
 
 ## Fault Injection JSON Config Files
 
