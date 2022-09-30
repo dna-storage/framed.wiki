@@ -1,6 +1,6 @@
 # Programming DNA Storage Systems
 
-Our infrastructure assumes a consistent view of how information is converted in a DNA storage system to provide simple interfaces between arbitrary encoding algorithms. The view that we use is similar to an assembly line, where the starting binary information is subsequently transformed until it becomes a final DNA strand, and vice versa. We call this a **DNA storage pipeline**.
+Our infrastructure assumes a consistent view of how information is converted in a DNA storage system to provide simple interfaces between arbitrary encoding algorithms. The view that we use is similar to an assembly line, where the starting binary information is subsequently transformed until it becomes a final DNA strand, and vice versa. We call this a **DNA storage pipeline**. Furthermore, due to the unordered nature of DNA molecules, a model for organizational information that is managed in each DNA strand is also required. In the following sections we will cover encoding and decoding pipelines, along with indexing mechanisms supported by this infrastructure that allows for automatic organization and separation of related DNA strands from a random mixture.
 
 ## Encoding 
 
