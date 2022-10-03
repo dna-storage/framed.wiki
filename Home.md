@@ -4,7 +4,7 @@ This project aims to provide a programmable, scalable, and flexible infrastructu
 
 It is recommended to read the remaining sections in the following order:
 
-1. [DNA Storage Encode Decode Programming Model](https://github.ncsu.edu/dna-based-storage/dnastorage/wiki/DNA-Storage-Encode-Decode-Programming-Model)
+1. [DNA Storage Encode Decode Programming Model](https://github.ncsu.edu/dna-based-storage/dnastorage/wiki/DNA-Storage-Programming-Model)
 
 2. [Writing New Components](https://github.ncsu.edu/dna-based-storage/dnastorage/wiki/Writing-New-Components)
 
