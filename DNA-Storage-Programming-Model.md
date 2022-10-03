@@ -1,6 +1,6 @@
 # Programming DNA Storage Systems
 
-Our infrastructure assumes a consistent view of how information is converted in a DNA storage system to provide simple interfaces between arbitrary encoding algorithms. The view that we use is similar to an assembly line, where the starting binary information is subsequently transformed until it becomes a final DNA strand, and vice versa. We call this a **DNA storage pipeline**. Furthermore, due to the unordered nature of DNA molecules, a model for organizational information that is managed in each DNA strand is also required. In the following sections we will cover encoding and decoding pipelines, along with indexing mechanisms supported by this infrastructure that allows for automatic organization and separation of related DNA strands from a random mixture.
+Our infrastructure assumes a consistent view of how information is converted in a DNA storage system to provide simple interfaces between arbitrary encoding algorithms. The view that we use is similar to an assembly line, where the starting binary information is subsequently transformed until it becomes a final DNA strand, and vice versa. We call this a **DNA storage pipeline**. Furthermore, due to the unordered nature of DNA molecules, a model for organizational information that is managed in each DNA strand is also required. Lastly, we also provide a systematic way to organize and store critical encoder information that is needed across the time between instantiating the encoder and then the decoder. In the following sections we will cover encoding and decoding pipelines, indexing mechanisms supported by this infrastructure that allows for automatic organization and separation of related DNA strands from a random mixture, and **headers** which allow for storage of critical encoder information either in DNA or digital form.
 
 ## Encoding 
 
@@ -22,4 +22,6 @@ On top of indexing, our pipeline infrastructure allows for the assignment of **b
 Not only are barcodes necessary to separate unrelated data, but are also practical and general. For example, one may be tempted to use DNA strings that are used during random access approaches as unique identifiers of information. While that may be the case, such strings may be altered along the lifetime of a DNA strand in a storage system. By embedding the barcode as encoded information, this part of a DNA strand should remain relatively consistent and should not be reasonably targeted by any chemical processes. Furthermore, barcodes provide a consistent way to partition DNA strands in an experiment such that multiple pipelines can be easily used to determine the complete strand composition of an experiment as shown in the following figure.
 
 ## Headers
+
+To further 
 
