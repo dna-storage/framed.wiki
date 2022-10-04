@@ -44,6 +44,17 @@ BasicPipeline(pf,**kwargs):
 ```
 
 ## Registering a New Pipeline Function
+The final step in writing a new pipeline before it can be used in experiments is to register it in a datastructure so that it is known to other parts of the infrastructure. This datastructure, which is a dictionary named ```FileSystemFormats``, that can be found in the [formats.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/system/formats.py) file. Given the file signature given to our ```BasicPipeline`` from before, we simply need to add an entry to the dictionary as follows. 
+
+```python
+FileSystemFormats = {
+...
+0x0704 : [0x0704,None,None,"BasicPipeline","Simple example of a new pipeline",BasicPipeline,BasicPipeline],
+...
+}
+```
+
+The added fields are as follows:
 
 
 # How to Write New Components
