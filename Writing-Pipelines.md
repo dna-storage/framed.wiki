@@ -1,5 +1,7 @@
 # Writing Pipelines
 
+## Pipeline Function
+
 To leverage this infrastructure for large scale experiments, we will go step by step in how to write pipelines and their components so that custom pipeline can be instantiated and experimented with. First, we begin with an example of a very simple pipeline in the following code block to explain the high level anatomy of a typical pipeline. In this code block, we create a pipeline with 4 pipeline components. Namely, and outer Reed Solomon encoder, a Hedges inner encoder, and 2 DNA passes that prepend and append DNA fragments to the final encoded DNA strand. Every pipeline should have the same function signature, where the first argument ``pf`` refers to an object that feeds file data to the pipeline, and ``kwargs`` are the input parameters to the pipeline. The ``kwargs`` parameters can be anything that you want them to be to instantiate your components, though there are some common parameters that are always going to be necessary. They are listed as:
 
 1. ``blockSizeInBytes``:  This sets the number of bytes that a packet will be.
@@ -41,8 +43,12 @@ BasicPipeline(pf,**kwargs):
 
 ```
 
+## Registering a New Pipeline Function
+
 
 # How to Write New Components
+
+There are a number of components that are available for immediate use in the [codec directory](https://github.ncsu.edu/dna-based-storage/dnastorage/tree/main/dnastorage/codec) of this project, and there are a number of pipelines that can be immediately used in the [builder.py file](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/arch/builder.py), but to further extend this infrastructure for your own needs you will likely need to write your own components. The following sections will go over the required inheritance and signatures for a working pipeline component that can then be imported to your pipeline function.
 
 ## Class Inheritance and Required Methods
 
