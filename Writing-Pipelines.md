@@ -1,8 +1,22 @@
 # Writing Pipelines
 
-To leverage this infrastructure for large scale experiments, we will go step by step in how to write pipelines and their components so that custom pipeline can be instantiated and experimented with. First, we begin with an example of a very simple pipeline in the following code block to explain the high level anatomy of a typical pipeline.
+To leverage this infrastructure for large scale experiments, we will go step by step in how to write pipelines and their components so that custom pipeline can be instantiated and experimented with. First, we begin with an example of a very simple pipeline in the following code block to explain the high level anatomy of a typical pipeline. In this code block, we create a pipeline with 4 pipeline components. Namely, and outer Reed Solomon encoder, a Hedges inner encoder, and 2 DNA passes that prepend and append DNA fragments to the final encoded DNA strand. Every pipeline should have the same function signature, where the first argument ``pf`` refers to an object that feeds file data to the pipeline, and ``kwargs`` are the input parameters to the pipeline. The ``kwargs`` parameters can be anything that you want them to be to instantiate your components, though there are some common parameters that are always going to be necessary. They are listed as:
 
+1. ``blockSizeInBytes``:  This sets the number of bytes that a packet will be.
+2. ``strandSizeInBytes``: This sets the initial length of the Byte Strand, final length may be longer depending on different encodings. This can be interpreted as the number of file bytes that will be on a single Byte Strand.
+3. ``barcode``: This is a tuple of integers (each should be >=0 and <256) that represent the total barcode of each strand in the pipeline.
+4. ``upper_strand_length``: This is a value that helps debug pipelines. It sets the upper limit a strand should be, in base pairs. It allows for designs to be known if they yield too long of DNA strands.
+
+Besides these 4 parameters, it is up to the pipeline writer to include additional parameters needed for other components. Once the component objects are instantiated, they must be passed to the ``PipeLine`` constructor as a tuple, and must be in the correct order as they would exist in the pipeline, e.g. recall that the outer encoding should occur before the inner encoding passes. All remaining parameters for the ``PipeLine`` object should generally remain the same. Finally, this ``PipeLine`` object is returned and this concludes the majority of the work needed to get a pipeline that will encode and decode information between digital and DNA form.
+
+'
 ```python
+#imports necessary for the example
+from dnastorage.codec import PipeLine as pipeline
+from dnastorage.codec.hedges import *
+from dnastorage.codec.phys import *
+from dnastorage.codec.block import *
+
 BasicPipeline(pf,**kwargs):
 
    #basic pipeline parameters, should be a part of every pipeline
@@ -25,12 +39,6 @@ BasicPipeline(pf,**kwargs):
    rsOuter = ReedSolomonOuterPipeline(outerECCDivisor,outerECCStrands)
    return pipeline.PipeLine((rsOuter,hedges,p5,p3),consolidator,blockSizeInBytes,strandSizeInBytes,upper_strand_length,1,
                       packetizedfile=pf,barcode=barcode)
-
-
-
-
-
-
 
 ```
 
