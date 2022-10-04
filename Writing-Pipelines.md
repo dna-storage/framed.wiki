@@ -3,6 +3,35 @@
 To leverage this infrastructure for large scale experiments, we will go step by step in how to write pipelines and their components so that custom pipeline can be instantiated and experimented with. First, we begin with an example of a very simple pipeline in the following code block to explain the high level anatomy of a typical pipeline.
 
 ```python
+BasicPipeline(pf,**kwargs):
+
+   #basic pipeline parameters, should be a part of every pipeline
+   blockSizeInBytes=kwargs.get("blockSizeInBytes",150*15)
+   strandSizeInBytes=kwargs.get("strandSizeInBytes",15)
+   barcode = kwargs.get("barcode",tuple())
+
+   #parameters with specific components
+   primer5 = kwargs.get("primer5","")
+   primer3 = kwargs.get("primer3","")
+   outerECCStrands = kwargs.get("outerECCStrands",50)
+   outerECCDivisor = kwargs.get("outerECCDivisor",50)
+
+   #instantiate components
+   p5 = PrependSequencePipeline(primer5,handler="align",search_range=20)
+   p3 = AppendSequencePipeline(reverse_complement(primer3),handler="align",search_range=20)
+   consolidator = SimpleMajorityVote()
+   hedges = FastHedgesPipeline()
+   rsOuter = ReedSolomonOuterPipeline(outerECCDivisor,outerECCStrands)
+
+ 
+pipeline.PipeLine((rsOuter,hedges,consolidator,blockSizeInBytes,strandSizeInBytes,upper_strand_length,1,packetizedfile=pf,
+                            barcode=barcode)
+
+
+
+
+
+
 
 ```
 
