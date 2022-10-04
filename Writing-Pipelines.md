@@ -7,9 +7,8 @@ To leverage this infrastructure for large scale experiments, we will go step by 
 3. ``barcode``: This is a tuple of integers (each should be >=0 and <256) that represent the total barcode of each strand in the pipeline.
 4. ``upper_strand_length``: This is a value that helps debug pipelines. It sets the upper limit a strand should be, in base pairs. It allows for designs to be known if they yield too long of DNA strands.
 
-Besides these 4 parameters, it is up to the pipeline writer to include additional parameters needed for other components. Once the component objects are instantiated, they must be passed to the ``PipeLine`` constructor as a tuple, and must be in the correct order as they would exist in the pipeline, e.g. recall that the outer encoding should occur before the inner encoding passes. All remaining parameters for the ``PipeLine`` object should generally remain the same. Finally, this ``PipeLine`` object is returned and this concludes the majority of the work needed to get a pipeline that will encode and decode information between digital and DNA form.
+Besides these 4 parameters, it is up to the pipeline writer to include additional parameters needed for other components. Once the component objects are instantiated, they must be passed to the ``PipeLine`` constructor as a tuple, and must be in the correct order as they would exist in the pipeline, e.g. recall that the outer encoding should occur before the inner encoding passes. All remaining parameters for the ``PipeLine`` object should generally remain the same. Finally, this ``PipeLine`` object is returned and this concludes the majority of the work needed to get a pipeline that will encode and decode information between digital and DNA form. Note, required python modules will be necessary as related to each component that is used in the pipeline, the imports in this example should cover the exampled components.
 
-'
 ```python
 #imports necessary for the example
 from dnastorage.codec import PipeLine as pipeline
