@@ -38,6 +38,7 @@ BasicPipeline(pf,**kwargs):
    consolidator = SimpleMajorityVote()
    hedges = FastHedgesPipeline()
    rsOuter = ReedSolomonOuterPipeline(outerECCDivisor,outerECCStrands)
+   #put components together and return the PipeLine object
    return pipeline.PipeLine((rsOuter,hedges,p5,p3),consolidator,blockSizeInBytes,strandSizeInBytes,upper_strand_length,1,
                       packetizedfile=pf,barcode=barcode)
 
