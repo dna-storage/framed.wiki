@@ -9,6 +9,7 @@ BasicPipeline(pf,**kwargs):
    blockSizeInBytes=kwargs.get("blockSizeInBytes",150*15)
    strandSizeInBytes=kwargs.get("strandSizeInBytes",15)
    barcode = kwargs.get("barcode",tuple())
+   upper_strand_length = kwargs.get("upper_strand_length",2000)
 
    #parameters with specific components
    primer5 = kwargs.get("primer5","")
@@ -22,10 +23,8 @@ BasicPipeline(pf,**kwargs):
    consolidator = SimpleMajorityVote()
    hedges = FastHedgesPipeline()
    rsOuter = ReedSolomonOuterPipeline(outerECCDivisor,outerECCStrands)
-
- 
-pipeline.PipeLine((rsOuter,hedges,consolidator,blockSizeInBytes,strandSizeInBytes,upper_strand_length,1,packetizedfile=pf,
-                            barcode=barcode)
+   return pipeline.PipeLine((rsOuter,hedges,p5,p3),consolidator,blockSizeInBytes,strandSizeInBytes,upper_strand_length,1,
+                      packetizedfile=pf,barcode=barcode)
 
 
 
