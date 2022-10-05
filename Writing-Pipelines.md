@@ -158,6 +158,54 @@ The ```_decode``` method input is similar, in that the input is a nested list of
 
 The last type of pass that is important to know about are ```Probes```. Probes are meant to be a way to measure events that occur, especially during the decode process so that different encoding schemes can be evaluated. They shall not modify key values in the strand reference, but may **add** attributes on the fly. Utilizing python's ability to dynamically add attributes to a class allows using ```setattr``` provides the ability to easily remove and add analysis to the pipeline. Typically, probes will only need to implement their ```__init__```, ```_encode```, and ```_decode``` methods. Typically, probes are only really useful in the case of studying fault injection results, or sequencing data results since analysis is typically done during the decode pass. To give a working example of a probe, the following code block is from [probes.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/fi/probes.py), and demonstrates a probe that takes a snapshot of a Byte Strand during encoding. This snapshot can then be used as the ground truth to compare against after the decode process of a possibly erroneous DNA strand. This probe calculates byte-by-byte errors and aggregates information in a ```stats``` object which is dumped at the end of simulation, which will be covered in the following section.
 
+
+```python
+class CodewordErrorRateProbe(DNAErrorProbe):
+    #This probe should be placed after a single strand codec so that analysis can be performed 
+    probe_id=0
+    def __init__(self,probe_name="",dna_hook=None,CodecObj=None):
+        if probe_name=="":
+            self.name = "codeword_probe_{}".format(CodewordErrorRateProbe.probe_id)
+        else:
+            self.name = probe_name
+        DNAErrorProbe.__init__(self,self.name,CodecObj)
+        self._initial_codeword_attr = "{}::init_codewords".format(self.name)
+        self._total_error_rate_key = "{}::total_errors".format(self.name)
+        self._strands_seen_key = "{}::total_strands".format(self.name)
+        self._correct_key="{}::correct_strands".format(self.name)
+        self._incorrect_key="{}::incorrect_strands".format(self.name)
+        self._incorrect_not_none="{}::incorrect_strands_not_none".format(self.name)
+        self._first_byte_error="{}::first_error".format(self.name)
+        self.dna_attr = dna_hook
+        CodewordErrorRateProbe.probe_id+=1
+    def _encode(self,s):
+        setattr(s,self._initial_codeword_attr,copy.copy(s.codewords)) #take a snapshot of the codewords under an attribute specific to this isntantiation
+        return s
+    def _decode(self,s):
+        if not hasattr(s,self._initial_codeword_attr): return s #might have a leak over from some other encoding/decoding pipeline, cannot rely on this being true always, best compromise is to return
+        base_codewords = getattr(s,self._initial_codeword_attr)
+        fault_codewords = s.codewords
+        #now analyze error rates b/w the base and fault
+        first=True
+        for i in range(len(base_codewords)):
+            if i>=len(fault_codewords) or base_codewords[i]!=fault_codewords[i]:
+                stats.inc(self._total_error_rate_key,dflt=np.zeros((len(base_codewords),)),coords=i)
+                if first:
+                    first=False
+                    stats.inc(self._first_byte_error,dflt=np.zeros((len(base_codewords),)),coords=i)
+            if i<len(fault_codewords) and base_codewords[i]!=fault_codewords[i] and fault_codewords[i]!=None:
+                stats.inc(self._incorrect_not_none,dflt=np.zeros((len(base_codewords),)),coords=i)
+        if(fault_codewords==base_codewords):
+            stats.inc(self._correct_key)
+            if self._initial_dna_attr:
+                DNAErrorProbe._decode(self,s) #call to the dna error rate analysis
+        else:
+            stats.inc(self._incorrect_key)
+        stats.inc(self._strands_seen_key)
+        
+        return s
+```
+
 #### Keeping Statistics
 
 ## DNA Strand Consolidation
