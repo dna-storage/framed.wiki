@@ -205,8 +205,29 @@ class CodewordErrorRateProbe(DNAErrorProbe):
         
         return s
 ```
+A main point to note here is how the probe takes a snapshot of the byte strand at encode time. This snapshot is stored in an attribute defined in the ```__init__``` method. Although this attribute is not a part of the original ```BaseDNA``` attributes, the fault injection infrastructure has built in support for copying these attributes over when decoding strands from fault injection. Also, note the use of the ```stats``` object, which is the main object for storing counters that track events, which can range from integers, to arrays, to histograms, to dictionaries, which is covered in the next section.
 
 #### Keeping Statistics
+
+To keep track of statistics, one needs to do the following imports:
+
+```python
+from dnastorage.util.stats import *
+```
+[In this module](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/util/stats.py) is a global reference to ```dnastats```, named ```stats```. ```stats``` is the main object for storing statistics. This object is global, so there should be only 1 per process. The following data structures are able to be used to gather statistics:
+
+1. numpy arrays
+2. basic scalars
+3. lists for histograms of statistics
+4. dictionaries for key-value histograms
+
+In general, programmers should not need to worry about aggregating statistics from parallel processes used during sequencing and fault injection analysis, the surrounding infrastructure aggregates information together as appropriate before dumping to a file. A description of key methods that the user can use are given as follows, more details should be followed up with the code. Eventually there should be class level documentation that accompanies this documentation.
+
+1. ```register_file```: takes in a statistic name and a file name, the given statistic will be dumped to the given file at persist time.
+2. ```register_hist```: takes in a statistic name, will calculate a numpy.histogram before persisting data. Useful for avoiding storing huge arrays for distribution analysis.
+3. ```inc```: increments a counter by a given name, counter can be any integer not just 1. dflt can be used to initialize counter/type of counter, e.g. numpy array. coords allows for coordinates to be provided for incrementing arrays that have dimensions.
+4. ```append```: Useful for appending values to a list. This in combination with ```register_hist``` helps build distributions.
+
 
 ## DNA Strand Consolidation
 
