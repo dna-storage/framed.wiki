@@ -231,3 +231,19 @@ In general, programmers should not need to worry about aggregating statistics fr
 
 ## DNA Strand Consolidation
 
+The last component that needs to be mentioned are the components that consolidate multiple reads into 1 read. The general signature of a consolidation object is as follows:
+
+```python
+class ConsolidationComponent(BaseCodec, <ConsolidationType>):
+   def __init__(self,...):
+       <ConsolidationType>.__init__(self)
+       BaseCodec.__init__(self)
+       #implement component's initialization
+   def _decode(self,strands):
+       out_array = []
+       #fill out_array with some strands
+       return out_array
+```
+The general idea of consolidation is simple, the input argument ```strands``` is a list of strands and the consolidation process needs to return a list of DNA strands which should represent a subset of the input strands, as exampled by the ```out_array``` variable. The ```<ConsolidationType>``` should either be of type ```DNAConsolidate``` or ```CWConsolidate```. The former consolidates DNA strands, and the latter consolidates identical Byte Strands. It is important to tag the consolidator with one of these types so that its placement in the decode pipeline is correct.
+
+
