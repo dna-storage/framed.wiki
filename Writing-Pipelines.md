@@ -45,7 +45,7 @@ BasicPipeline(pf,**kwargs):
 ```
 
 ## Registering a New Pipeline Function
-The final step in writing a new pipeline before it can be used in experiments is to register it in a datastructure so that it is known to other parts of the infrastructure. This datastructure, which is a dictionary named ```FileSystemFormats```, that can be found in the [formats.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/system/formats.py) file. Given the file signature given to our ```BasicPipeline`` from before, we simply need to add an entry to the dictionary as follows. 
+The final step in writing a new pipeline before it can be used in experiments is to register it in a datastructure so that it is known to other parts of the infrastructure. This datastructure, which is a dictionary named ```FileSystemFormats```, that can be found in the [formats.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/system/formats.py) file. Given the file signature given to our ```BasicPipeline``` from before, we simply need to add an entry to the dictionary as follows. 
 
 ```python
 FileSystemFormats = {
@@ -55,7 +55,15 @@ FileSystemFormats = {
 }
 ```
 
-The added fields are as follows:
+A description of each field following the order shown is:
+
+1. This is a unique integer identifying the pipeline. This is the same as the dictionary key (as shown), and should be different than any other key in the dictionary.
+2. Deprecated, can be left ```None```
+3. Deprecated, can be left ```None```
+4. A name for the pipeline, can be whatever the user wants it to be. Here it is chosen to be the same as the function name.
+5. Description for your pipeline
+6. Encoding function reference
+7. Decoding function reference, note this is just the reference to the function written in the example, and for pipelines will be the same as the encoding function since a pipeline handles both decode and encode.
 
 
 # How to Write New Components
