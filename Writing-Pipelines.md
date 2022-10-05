@@ -72,9 +72,14 @@ There are a number of components that are available for immediate use in the [co
 
 ## Class Inheritance and Required Methods
 
+### Inner Components
+
 Any inner pipeline component will have a structure identical to the following code block. 
 
 ```python
+#necessary imports
+from dnastorage.codec.base import *
+
 class MyPipelineComponent(BaseCodec, <ComponentType>):
    def __init__(self,...):
        <ComponentType>.__init__(self)
@@ -101,12 +106,22 @@ In general, the component must inherit from ```BaseCodec```, which is a base obj
 3. ```DNAtoDNA```: Component type that indicates that the pass will convert DNA strand to DNA strand.
 4. ```Probe```: Component type that should not perform any real encoding/decoding. This type is reserved for analysis passes.
 
-Depending on what pass type is chosen, the behavior of the ```_encode``` and ```_decode``` methods will be different. A basic component pass will modify one of 2 attributes in the input ```strand``` variable. The ```strand``` variable will be some derived class of ```BaseDNA``` as defined in the [strand_representation.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/strand_representation.py) file. The two attributes of interest to a given pass are the ```codewords``` and ```dna_strand``` properties. The model for doing work on the input strands for a given pass is to modify the attributes, rather than returning a value. Representing strands as a class helps bundle relevant information together that just isn't the Byte Strand or the DNA strand, but it allows for other attributes to be attached to the strand making it easier to extend strands to have more information, e.g  adding flags indicating if the strand is RNA, etc. 
+Depending on what pass type is chosen, the behavior of the ```_encode``` and ```_decode``` methods will be different. A basic component pass will modify one of 2 attributes in the input ```strand``` variable. The ```strand``` variable will be some derived class of ```BaseDNA``` as defined in the [strand_representation.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/strand_representation.py) file. The two attributes of interest to a given pass are the ```codewords``` and ```dna_strand``` properties. The model for doing work on the input strands for a given pass is to modify the attributes, rather than returning a value. Representing strands as a class helps bundle relevant information together that just isn't the Byte Strand or the DNA strand, but it allows for other attributes to be attached to the strand making it easier to extend strands to have more information, e.g  adding flags indicating if the strand is RNA, etc. The modification rules for each component types is as follows:
+
+1. ```CWtoCW```: ```codewords``` should be modified on encode and decode.
+2. ```CWtoDNA```: ```dna_strand``` should be modified on encode, and ```codewords``` should be modified on decode
+3. ```DNAtoDNA```: ```dna_strand``` should be modified on both encode and decode
+4. ```Probe```: Neither ```codewords``` or ```dna_strand``` should be modified.
+
+With the encoding and decoding passes implemented, there are two other methods that the programmer may be interested in, and these are related to creating the header for the pass. Creating a header is done in the ```_encode_header``` method. To implement this method properly, the programmer should fill the ```data``` list with integers in a valid byte range (0 to 255) which serialize the information that they want to store in the header. So, right now there is not too much support for the serialization steps per se. The user is responsible for choosing the bytes to represent their information, but the information they choose to store is arbitrary. On finishing, the ```data``` list should be returned. The ```_decode_header``` method reverses this process, and takes in ```buff``` which is a list of bytes. The user is responsible for decoding the pass's bytes by reversing the encoding process, and then advancing the head of the ```buff``` list. Advancing the head is done by incrementing the ```pos``` variable as information is decoded from ```buff```, ultimately the value of ```pos``` at the end of the method should be equal to the size of ```data``` at the end of decoding. The programmer must return a new buffer from the ```_decode_header``` method which slices out this pass's data as shown in the code block.
 
 ### Rules for Outer Encodings
 
+Implementing outer encodings is largely the same as inner-components, the same 4 methods need to be implemented, but because the outer encoding process is coupled with the indexing process and because a group of strands is operated on rather than a single strand, the ```_encode``` and ```_decode``` methods must be written accordingly. 
 
-## Probes 
+
+
+### Probes 
 
 ## DNA Strand Consolidation
 
