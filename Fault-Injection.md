@@ -10,6 +10,23 @@ The names of valid fault injection models can be found in the ```open``` ```@cla
 
 ## Fault Injection Models
 
+Writing new fault injection models requires extending base classes, similar to what we did for implementing new components. An outline of an extending fault injection model is as follows:
+
+```python
+#Need FaultDNA representation
+from dnastorage.fi.fault_strand_representation import *
+class MyFaultInjector(BaseFI):
+    def __init__(self,**args):
+        BaseFI.__init__(self)
+        #initialize with keyword arguments from args     
+    def Run(self):
+        out_list = []
+        #Fille out_list with FaultDNA objects
+        return out_list
+```
+
+The job of the fault injector is simple, it uses the attribute ```_input_library``` to generate a list of DNA strands that must be of type ```FaultDNA```. The fault injector can be initialized with anything the user wants to pass in through the keyword arguments in the ```__init__``` method. How the fault injector modifies the ```_input_library``` during the run call is up to the programmer. A ```FaultDNA``` object is instantiated with a reference to a ```BaseDNA``` object, and a string that represents the new DNA strand. The ```FaultDNA``` constructor will ensure all new attributes inserted by probes are added to the object. The ```FaultDNA``` class can be found in the file [fault_strand_representation.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/fi/fault_strand_representation.py) .
+
 ## Strand Distribution Models
 
 # Configuring Fault Injection Runs
