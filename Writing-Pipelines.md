@@ -72,9 +72,39 @@ There are a number of components that are available for immediate use in the [co
 
 ## Class Inheritance and Required Methods
 
-1. Binary to Binary
-2. Binary to DNA
-3. DNA to DNA
+Any inner pipeline component will have a structure identical to the following code block. 
+
+```python
+class MyPipelineComponent(BaseCodec, <ComponentType>):
+   def __init__(self,...):
+       <ComponentType>.__init__(self)
+       BaseCodec.__init__(self)
+       #implement component's initialization
+   def _encode(self,strand):
+       #implement component's encoding pass
+   def _decode(self,strand):
+       #implement component's decoding pass
+   def _encode_header(self):
+       data =[]
+       #implement component's header (optional)
+       return data
+   def _decode_header(self,buff):
+       pos = 0 
+       #implement component's header decoding
+       return buff[pos:]
+```
+
+In general, the component must inherit from ```BaseCodec```, which is a base object that implements crucial infrastructure needed to connect components together, and it must inherit from a certain ```<ComponentType>``` which indicates what type of component is being implemented. The component's type helps the ```PipeLine``` object make sense of the ordering between components in the pipeline tuple shown before. A list of the types of components is given with a description as follows, these classes can be found in the [codec_types.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/codec_types.py) file:
+
+1. ```CWtoCW```: Component type that indicates that the pass will convert a Byte Strand to another Byte Strand.
+2. ```CWtoDNA```: Component type that indicates that the pass will convert a Byte Strand to a DNA strand
+3. ```DNAtoDNA```: Component type that indicates that the pass will convert DNA strand to DNA strand.
+4. ```Probe```: Component type that should not perform any real encoding/decoding. This type is reserved for analysis passes.
+
+Depending on what pass type is chosen, the behavior of the ```_encode``` and ```_decode``` methods will be different. A basic component pass will modify one of 2 attributes in the input ```strand``` variable. The ```strand``` variable will be some derived class of ```BaseDNA``` as defined in the [strand_representation.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/strand_representation.py) file. The two attributes of interest to a given pass are the ```codewords``` and ```dna_strand``` properties. The model for doing work on the input strands for a given pass is to modify the attributes, rather than returning a value. Representing strands as a class helps bundle relevant information together that just isn't the Byte Strand or the DNA strand, but it allows for other attributes to be attached to the strand making it easier to extend strands to have more information, e.g  adding flags indicating if the strand is RNA, etc. 
+
+### Rules for Outer Encodings
+
 
 ## Probes 
 
