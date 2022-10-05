@@ -117,7 +117,30 @@ With the encoding and decoding passes implemented, there are two other methods t
 
 ### Rules for Outer Encodings
 
-Implementing outer encodings is largely the same as inner-components, the same 4 methods need to be implemented, but because the outer encoding process is coupled with the indexing process and because a group of strands is operated on rather than a single strand, the ```_encode``` and ```_decode``` methods must be written accordingly. 
+Implementing outer encodings is largely the same as inner-components, the same 4 methods need to be implemented, but because the outer encoding process is coupled with the indexing process and because a group of strands is operated on rather than a single strand, the ```_encode``` and ```_decode``` methods must be written accordingly. The following code block provides an outline of an outer encoding component:
+
+```python
+#necessary imports 
+from dnastorage.codec.base import *
+
+class MyOuterComponent(BaseOuterCodec):
+    def __init__(self,packet_divisor,...):
+        BaseOuterCodec.__init__(self,packet_divisor)
+        #implement rest of initialization
+    def _encode(self,packets):
+        #implement outer encoding
+    def _decode(self,packets):
+        #implement outer decoding
+    def _encode_header(self):
+        data = []
+        #implement header encode
+        return BaseOuterCodec._encode_header(self) + data
+    def _decode_header(self,buff):
+        b = BaseOuterCodec._decode_header(self,buff)
+        pos = 0
+        #implement header decode
+        return b[pos:]
+```
 
 
 
