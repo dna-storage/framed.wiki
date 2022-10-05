@@ -34,4 +34,4 @@ The job of the fault injector is simple, it uses the attribute ```_input_library
 ## Fault Injection JSON Config Files
 
 
-# Collecting Data
+# Structure of Stored Fault Injection Data
