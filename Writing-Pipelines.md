@@ -156,5 +156,9 @@ The ```_decode``` method input is similar, in that the input is a nested list of
 
 ### Probes 
 
+The last type of pass that is important to know about are ```Probes```. Probes are meant to be a way to measure events that occur, especially during the decode process so that different encoding schemes can be evaluated. They shall not modify key values in the strand reference, but may **add** attributes on the fly. Utilizing python's ability to dynamically add attributes to a class allows using ```setattr``` provides the ability to easily remove and add analysis to the pipeline. Typically, probes will only need to implement their ```__init__```, ```_encode```, and ```_decode``` methods. Typically, probes are only really useful in the case of studying fault injection results, or sequencing data results since analysis is typically done during the decode pass. To give a working example of a probe, the following code block is from [probes.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/fi/probes.py), and demonstrates a probe that takes a snapshot of a Byte Strand during encoding. This snapshot can then be used as the ground truth to compare against after the decode process of a possibly erroneous DNA strand. This probe calculates byte-by-byte errors and aggregates information in a ```stats``` object which is dumped at the end of simulation, which will be covered in the following section.
+
+#### Keeping Statistics
+
 ## DNA Strand Consolidation
 
