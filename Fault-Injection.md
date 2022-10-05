@@ -6,7 +6,7 @@ Fault injection is carried out in what we call a fault injection environment. Th
 2. ```distribution```: name of the distribution that will be used to generate DNA copies.
 3. ```reverse_complement```: indicates whether reverse complements should be mixed in when performing fault injection.
 
-The names of valid fault injection models can be found in the ```open``` ```@classmethod``` of the ```BaseFI``` class in [fault_injector.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/fi/fault_injector.py). The same can be found for read distributions in the ```ReadDistribution``` class in the file [readdist.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/fi/readdist.py).
+The names of valid fault injection models can be found in the ```open``` ```@classmethod``` of the ```BaseFI``` class in [fault_injector.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/fi/fault_injector.py). The same can be found for read distributions in the ```ReadDistribution``` class in the file [readdist.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/fi/readdist.py). With this knowledge you should be able to go directly to the part of the infrastructure that allows you to run fault injection experiments provided you use fault models/distributions that already exist. If that is the case please go to [this section](https://github.ncsu.edu/dna-based-storage/dnastorage/wiki/Fault-Injection#configuring-fault-injection-runs) which explains launching jobs.
 
 ## Fault Injection Models
 
