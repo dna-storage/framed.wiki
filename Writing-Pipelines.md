@@ -122,13 +122,16 @@ Implementing outer encodings is largely the same as inner-components, the same 4
 ```python
 #necessary imports 
 from dnastorage.codec.base import *
+from dnastorage.strand_representation import *
 
 class MyOuterComponent(BaseOuterCodec):
     def __init__(self,packet_divisor,...):
         BaseOuterCodec.__init__(self,packet_divisor)
         #implement rest of initialization
     def _encode(self,packets):
+        parity_packets = []
         #implement outer encoding
+        return packets+parity_packets
     def _decode(self,packets):
         #implement outer decoding
     def _encode_header(self):
@@ -141,6 +144,10 @@ class MyOuterComponent(BaseOuterCodec):
         #implement header decode
         return b[pos:]
 ```
+
+Starting from the initialization method, one difference in outer encodings compared to inner is that a packet divisor must specified. This parameter dictates how the packet will be divided into sub-packets. These sub-packets will be the subject of error correction encoding and decoding. Before getting to the ```_encode``` and ```_decode``` methods, it should be pointed out that the header methods need a slight change compared to the inner encoding. This is because the ```BaseOuterCodec``` object implements needs its own header information related to indexing strands. Thus, we need to make sure to call the overridden super class methods for both encoding and decoding the header. In general, if any component inherits from another that implements a header, this is the approach that should be taken so that all data is accounted for in the header.
+
+Because outer encodings work with multiple Byte Strands, the ```_encode``` and ```_decode``` processes are significantly different than for an inner encoding. First, the ```_encode``` method takes in a list named ```packets```. This is a nested list where each ```packets[i]``` is an individual packet of strands and ```packets[i][j]``` is an individual DNA strand of type ```BaseDNA``` that has attributes as mentioned in the inner components section. The encoding process is up to the programmer, but the order of packets is important when returning from the ```_encode``` method. This ordering is more important for the added error correction packets rather than the input data packets since the data packets already have an assigned index. The error correction packets will be given an index **after** returning from this method. Thus, they must be placed in an order that is easy for the infrastructure, so the infrastructure assumes that these packets will occur **after** the data packets in the returned set of packets.
 
 
 
