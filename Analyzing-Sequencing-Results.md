@@ -67,6 +67,61 @@ The file that is likely immediately interesting to the user is ```sequencing.sta
 
 # Fault Injection Analysis of Indexed DNA
 
-The main bridge between sequencing analysis and fault injection is the ```sequencing.map.pickle``` file. This is used by a fault injection model that understands this mapping, and uses it to generate "faulty" data from a set of encoded data. Thus, the ```fault_model``` parameter needs to be modified in the fault injection configuration file, and the files of each sequencing map need to be provided. This is shown in the following example [fault injection script] that is used to analyze sequencing data:
+The main bridge between sequencing analysis and fault injection is the ```sequencing.map.pickle``` file. This is used by a fault injection model that understands this mapping, and uses it to generate "faulty" data from a set of encoded data. Thus, the ```fault_model``` parameter needs to be modified in the fault injection configuration file, and the locations of each sequencing map need to be provided. This is shown in the following example [fault injection script](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/tools/lsf/examples/fault_injection/basic_hedges_sequencing.json) that is used to analyze sequencing data:
 
+```python
+{
+    "file":"path/to/file",
+    "arch": "BasicHedges",
+    "header_version":"0.5",
+    "simulation_runs":1000,
+    "encoder_params":{
+	"primer3": "", 
+	"primer5": "",
+	"hedges_rate":0.167,
+	"crc_type":"index",
+	"strandSizeInBytes": 86,
+	"blockSizeInBytes": 86,
+	"outerECCStrands":["value_list",0],
+	"dna_length": 100000, 
+	"title": "payload",
+	"fi": true,
+	"seq":true,
+	"try_reverse":false,
+	"reverse_payload":true,
+	"hedges_guesses":["value_list",100000]
+    },
+    "header_params":{
+	"primer3": "", 
+	"primer5": "", 
+	"hedges_rate": 0.25, 
+	"strandSizeInBytes": 5, 
+	"blockSizeInBytes": 100,
+	"outerECCStrands":36,
+	"dna_length": 400, 
+	"title": "header",
+	"try_reverse":false,
+	"fi": true
+    },
+    "fault_params":{
+	"experiment_path": ["dir_name","/top/sequencing/path",".*\\.fastq/decoder.*/?$"]
+    },
+    "distribution_params":{
+	"mean":["value_list",1],
+	"n_success":["value_list",1]
+    },
+    "fi_env_params":{
+	"fault_model":"sequencing_experiment",
+	"distribution":"bernoulli",
+	"reverse_complement":false
+    },
+    "dna_processing":{
+	"T7_Transcription":[]
+    }
+}
+```
+
+In this example, the only fields that needs to be changed is the first and second argument for the ```experiment_path``` entry of ```fault_params```. The first argument should be a path that will act as the root in search for directory names that max the given regular expression. The second argument is a regular expression that that the path name should match. This regular expression is what should be used to target a subset of sequencing data that may match a certain encoder. 
+
+After running a fault injection experiment using sequencing index data, the same exact output files will be generated as discussed previously, and thus data can be compiled and analyzed using dataframes exactly the same as well.
 
