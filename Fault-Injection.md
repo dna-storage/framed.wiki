@@ -56,10 +56,32 @@ class DNABernoulli(ReadDistribution):
             return 0
 
 ```
+Similarly, as in the fault injection model, the read distribution model needs to be registered with the ```open``` class method of the base class ```ReadDistribution```.
 
 # Configuring Fault Injection Runs
 
-## Fault Injection JSON Config Files
+To this point we have covered all the essential parts of a fault injection run: writing pipelines and custom passes, writing fault injection models that will modify encoded DNA strands, and read distribution models which control the sequencing depth distribution the will be simulated. In the following sections we will talk about the tool that is used to put all of these pieces together with their parameters so that fault injection simulations can be run in a scalable manner over a number of batch jobs and MPI processes.
+
+## Fault Injection Tool
+
+The main tool for fault injection runs is a python script, named [generate_fi_jobs.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/tools/lsf/generate_fi_jobs.py). This script takes in several parameters that can be described in detail by running ```python generate_fi_jobs.py --help```. The main function of the script is to take in compute environment parameters like number of cores, core depth, and memory and also take in a parameter configuration file that describes all of the fault injection experiments that need to be executed. One of the main strengths of this infrastructure is the ability to generate a lot of simultaneous batch jobs for the exploration of a combinatoric space of encoder/decoder parameters along with fault injection environment parameters. The computer environment parameters are relatively straight forward, so we will focus the discussion on the parameter configuration file and its format.
+
+### Fault Injection JSON Config Files
+
+We use ```json``` formatted configuration files to express fault injection parameters. There are several expected fields in this ```json``` file as described bellow. If these fields do not exist, an error will get thrown. 
+
+1.
+2. 
+
+Within each of these fields is where arguments are populated which will control the pipeline, fault injector, and read distribution objects. These arguments can be anything, and are dependent on what pipeline and fault injection models that you are using. This makes the infrastructure extremely flexible in terms of simulating many different models that may have very different parameters, but makes it the responsibility of the user to know the implementation of the objects they are using at least at the surface level. The following code block is an example that can be found in the [examples](https://github.ncsu.edu/dna-based-storage/dnastorage/tree/main/tools/lsf/examples/fault_injection) path. 
+
+
+For any given parameter, there is a syntax that is understood by the back-end of the fault injection script which allows for describing a set of values that should be simulated. This helps express multiple experiments that are related to each other in a single configuration file. As exemplified by the <> parameter in the above code block, sets of values follow the format:
+
+``` ```
+
+
+
 
 
 # Structure of Stored Fault Injection Data
