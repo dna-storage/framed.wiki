@@ -52,5 +52,7 @@ Each parameter in the json file can be specified with ```"value_lists"```, etc. 
     ]
 }
 ```
+Each sequencing json file must have a ```"file_list"``` entry. This entry must be a list, where each entry in the list will be a dictionary that bundles together parameters for each decoder that is desired to run on the sequencing data. Within each of these entries are entries that are identical to entries in the fault injection generation script, and they do indeed refer to the same things. However, there are 2 entries that are new to the sequencing config file. They are ```"payload_header_path"``` and ```"header_header_path"```. These are paths to the payload header binary files and the header's binary file. The latter is not necessarily required, as it may be attainable from decoding the DNA itself, but may be included to ensure that the header is instantiated properly. These 2 files should have been generated during fault injection runs for the given encoder. For example, from the [section](https://github.ncsu.edu/dna-based-storage/dnastorage/wiki/Fault-Injection#structure-of-stored-fault-injection-data) on fault injection outputs, the file ```header_pipeline<X>.header``` would be used for ```header_header_path``` and ```payload_pipeline<X>.header``` would be used for ```payload_header_path```.
+
 # Fault Injection Analysis of Indexed DNA
 
