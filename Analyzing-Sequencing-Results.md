@@ -67,3 +67,6 @@ The file that is likely immediately interesting to the user is ```sequencing.sta
 
 # Fault Injection Analysis of Indexed DNA
 
+The main bridge between sequencing analysis and fault injection is the ```sequencing.map.pickle``` file. This is used by a fault injection model that understands this mapping, and uses it to generate "faulty" data from a set of encoded data. Thus, the ```fault_model``` parameter needs to be modified in the fault injection configuration file, and the files of each sequencing map need to be provided. This is shown in the following example [fault injection script] that is used to analyze sequencing data:
+
+
