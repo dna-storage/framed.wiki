@@ -70,8 +70,16 @@ The main tool for fault injection runs is a python script, named [generate_fi_jo
 
 We use ```json``` formatted configuration files to express fault injection parameters. There are several expected fields in this ```json``` file as described bellow. If these fields do not exist, an error will get thrown. 
 
-1.
-2. 
+1. ```file```: The file of data that will be encoded and decoded during fault injection.
+2. ```arch```: Name of the pipeline given in the [```FileSystemFormats```](https://github.ncsu.edu/dna-based-storage/dnastorage/wiki/Writing-Pipelines#registering-a-new-pipeline-function) dictionary.
+3. ```header_version```: version of the header being used. Could default this to "0.5" for simplicity right now.
+4. ```simulation_runs```: number of fault injection samples run for each fault injection configuration.
+5. ```encoder_params```: Parameters for the pipeline.
+6. ```header_params```: Parameters for the header pipeline.
+7. ```fault_params```: Parameters for the fault injection model.
+8. ```distribution_params```: Parameters for the strand distribution model.
+9. ```fi_env_params```: Parameters for the [fault injection environment class](https://github.ncsu.edu/dna-based-storage/dnastorage/wiki/Fault-Injection#fault-injection-environments).
+10. ```dna_processing```: Each entry in this field is a function name, and the accompanying array for each field is a set of parameters for the function. This dictionary can be left empty, but it is a way to apply some basic DNA functions on the encoded strands, like transcription simulation, so that the decoded strands have fields that mirror those that are expected from experiments.
 
 Within each of these fields is where arguments are populated which will control the pipeline, fault injector, and read distribution objects. These arguments can be anything, and are dependent on what pipeline and fault injection models that you are using. This makes the infrastructure extremely flexible in terms of simulating many different models that may have very different parameters, but makes it the responsibility of the user to know the implementation of the objects they are using at least at the surface level. The following code block is an example that can be found in the [examples](https://github.ncsu.edu/dna-based-storage/dnastorage/tree/main/tools/lsf/examples/fault_injection) path. 
 
@@ -143,5 +151,6 @@ For any given parameter, there is a syntax that is understood by the back-end of
 
 As is needed, the parameter types can be extended in the file [param_util.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/tools/lsf/lsf_utils/param_util.py). 
 
+After specifying your parameters, the fault injection script can be launched. The next section will discuss how all of the outputs of each fault injection run will be organized.
 
-# Structure of Stored Fault Injection Data
+### Structure of Stored Fault Injection Data
