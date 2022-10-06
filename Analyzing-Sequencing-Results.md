@@ -116,7 +116,6 @@ The main bridge between sequencing analysis and fault injection is the ```sequen
 	"reverse_complement":false
     },
     "dna_processing":{
-	"T7_Transcription":[]
     }
 }
 ```
