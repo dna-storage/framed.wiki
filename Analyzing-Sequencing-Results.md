@@ -2,7 +2,17 @@ Analyzing sequencing data is done in 2 phases. The first phase is a new tool, co
 
 # Indexing Sequenced DNA
 
+The script that will be run to generate index maps is [```generate_seq_jobs.py```](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/tools/lsf/generate_seq_jobs.py). You can run ```python generate_seq_jobs.py --help``` to get more information on the arguments for the script. A lot of the arguments are similar to those for the fault injection script, e.g. describing what queue to submit jobs to, time to run, number of cores, etc. The two most important arguments are:
+
+```--sequencing_path```: A single file or directory of sequencing data to analyze. If it is a directory, all of the files in this directory will be run as an individual job.
+
+```--params```: path to a json file which describes parameters for the decoder used during indexing.
+
+The next section will cover how the ```--params``` json file is specified.
+
 ## Sequencing Config Files
+
+Each parameter in the json file can be specified with ```"value_lists"```, etc. just like what was done for fault injection runs. However, there is one main difference between these sequencing configuration files and fault injection configuration files which is the sequencing configuration file supports **multiple** pipeline specifications. The reason to allow for multiple pipelines is because sequencing data may come from an experiment that may pool together multiple files that used separate decoders. Thus, to get the entire set of mapping information out of the sequencing data, it is convenient to run all relevant decoders at the same time. An example of a sequencing configuration file can be found in our [examples]() directory, which is also pasted below in the following code block:
 
 
 # Fault Injection Analysis of Indexed DNA
