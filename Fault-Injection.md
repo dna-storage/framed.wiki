@@ -76,9 +76,70 @@ We use ```json``` formatted configuration files to express fault injection param
 Within each of these fields is where arguments are populated which will control the pipeline, fault injector, and read distribution objects. These arguments can be anything, and are dependent on what pipeline and fault injection models that you are using. This makes the infrastructure extremely flexible in terms of simulating many different models that may have very different parameters, but makes it the responsibility of the user to know the implementation of the objects they are using at least at the surface level. The following code block is an example that can be found in the [examples](https://github.ncsu.edu/dna-based-storage/dnastorage/tree/main/tools/lsf/examples/fault_injection) path. 
 
 
-For any given parameter, there is a syntax that is understood by the back-end of the fault injection script which allows for describing a set of values that should be simulated. This helps express multiple experiments that are related to each other in a single configuration file. As exemplified by the <> parameter in the above code block, sets of values follow the format:
+```python
+{
+    "file":"path/to/file",
+    "arch": "BasicHedges",
+    "header_version":"0.5",
+    "simulation_runs":1000,
+    "encoder_params":{
+	"primer3": "", 
+	"primer5": "",
+	"hedges_rate":0.167,
+	"crc_type":"index",
+	"strandSizeInBytes": 86,
+	"blockSizeInBytes": 86,
+	"outerECCStrands":["value_list",0],
+	"dna_length": 100000, 
+	"title": "payload",
+	"fi": true,
+	"seq":true,
+	"try_reverse":false,
+	"reverse_payload":true,
+	"hedges_guesses":["value_list",100000]
+    },
+    "header_params":{
+	"primer3": "", 
+	"primer5": "", 
+	"hedges_rate": 0.25, 
+	"strandSizeInBytes": 5, 
+	"blockSizeInBytes": 100,
+	"outerECCStrands":36,
+	"dna_length": 400, 
+	"title": "header",
+	"try_reverse":false,
+	"fi": true
+    },
+    "fault_params":{
+	"fault_rate":["value_list",0.1,0.2]
+    },
+    "distribution_params":{
+	"mean":["value_list",1],
+	"n_success":["value_list",1]
+    },
+    "fi_env_params":{
+	"fault_model":"fixed_rate",
+	"distribution":"bernoulli",
+	"reverse_complement":false
+    },
+    "dna_processing":{
+	"T7_Transcription":[]
+    }
+}
+```
 
-``` ```
+
+For any given parameter, there is a syntax that is understood by the back-end of the fault injection script which allows for describing a set of values that should be simulated. This helps express multiple experiments that are related to each other in a single configuration file. As exemplified by the ```"fault_rate"``` parameter in the above code block, sets of values follow the format:
+
+``` 
+"<parameter_name>":["<parameter_type>", <parameter_options>]
+```
+
+```<parameter_name>``` is the name of the parameter, ```<parameter_options>``` are options for the parameter, and ```<parameter_type>``` specifies how the options for the parameter should be interpreted. There are currently 3 types of parameters that are supported:
+
+1. ```"value list"```: The parameter will take on values specified as as a sequence of integers in the ```<parameter_options>``` field.
+2. ```"range"```: The parameters will take on values specified by a sequence of 3 integers (start,stop,step), where stop is non-inclusive. Integer ranges and float ranges are both supported.
+3. ```
 
 
 
