@@ -139,10 +139,9 @@ For any given parameter, there is a syntax that is understood by the back-end of
 
 1. ```"value list"```: The parameter will take on values specified as as a sequence of integers in the ```<parameter_options>``` field.
 2. ```"range"```: The parameters will take on values specified by a sequence of 3 integers (start,stop,step), where stop is non-inclusive. Integer ranges and float ranges are both supported.
-3. ```
+3. ```"file_name"```: The parameter options for this type of parameter is a sequence of 2 strings, (base directory, regexp). What the backend does for this parameter type is that starting from the base directory, all sub-paths are searched for files that match the input regexp. The regexp follows [Python's representation of regular expressions](https://docs.python.org/3/library/re.html). This parameter type is useful for easily specifying a set of files that may need to be read by a certain object during fault injection. 
 
-
-
+As is needed, the parameter types can be extended in the file [param_util.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/tools/lsf/lsf_utils/param_util.py). 
 
 
 # Structure of Stored Fault Injection Data
