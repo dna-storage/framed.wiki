@@ -25,9 +25,37 @@ class MyFaultInjector(BaseFI):
         return out_list
 ```
 
-The job of the fault injector is simple, it uses the attribute ```_input_library``` to generate a list of DNA strands that must be of type ```FaultDNA```. The fault injector can be initialized with anything the user wants to pass in through the keyword arguments in the ```__init__``` method. How the fault injector modifies the ```_input_library``` during the run call is up to the programmer. A ```FaultDNA``` object is instantiated with a reference to a ```BaseDNA``` object, and a string that represents the new DNA strand. The ```FaultDNA``` constructor will ensure all new attributes inserted by probes are added to the object. The ```FaultDNA``` class can be found in the file [fault_strand_representation.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/fi/fault_strand_representation.py) .
+The job of the fault injector is simple, it uses the attribute ```_input_library``` to generate a list of DNA strands that must be of type ```FaultDNA```. The fault injector can be initialized with anything the user wants to pass in through the keyword arguments in the ```__init__``` method. How the fault injector modifies the ```_input_library``` during the run call is up to the programmer. A ```FaultDNA``` object is instantiated with a reference to a ```BaseDNA``` object, and a string that represents the new DNA strand. The ```FaultDNA``` constructor will ensure all new attributes inserted by probes are added to the object. The ```FaultDNA``` class can be found in the file [fault_strand_representation.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/fi/fault_strand_representation.py) . Note, after writing a new fault injection model, it needs to be added to the ```BaseFI``` open class method under a name.
 
 ## Strand Distribution Models
+
+Distribution models allow for the assignment of a number of strand copies. This is important in a DNA storage system given the availability of copies typically found in sequencing data which arise from a number of possible processes. Whether or not an evaluation wants to try to leverage sequencing depth is up to the programmer, but simple distribution models can be easily used to simulate 1 read per strand. An example of a useful distribution is given in the following code block. This example can be followed to write new distribution models that fit different needs. In this model, a strand is given a probability of being dropped out defined as ```1-kwargs["mean"]```. If a strand does not get dropped out, then the number of strands returned is ```kwargs["n_success"]```. This models both drop out of strands and a guaranteed sequencing depth. The random variable defined as the number of reads per strand is thus a Bernoulli random variable scaled by the sequencing depth. A read distribution needs to support several methods. The ```pmf``` method defines a probability mass function, e.g. given an input ```X``` the probability that the random variable can take on ```X``` is returned. Most importantly is the method ```gen```, which is called by the fault injection environment. What this method does is returns a number sampled from the given read distribution. This sampled value is then interpreted as the read depth for a certain strand. When initializing the model, the super class ```ReadDistribution``` can be initialized with the average and standard deviation of the distribution. This isn't necessarily important, but provides a sanity check on the properties of the distribution, and thus these fields can be left ```0``` or ```None```.
+
+```python
+
+class DNABernoulli(ReadDistribution):
+    def __init__(self,**kwargs):
+        assert "mean" in kwargs and "n_success" in kwargs
+        self._n_success=kwargs["n_success"]
+        self._success_prob=kwargs["mean"]
+        ReadDistribution.__init__(self,kwargs["mean"]*kwargs["n_success"],(1-kwargs["mean"])*(kwargs["mean"])*kwargs["n_success"]**2)
+
+    def pmf(self,X):
+        if X != 0 and X!=self._n_success:
+            return 0
+        elif X==0:
+            return 1-self._success_prob
+        else:
+            return self._success_prob
+
+    def gen(self):
+        rand = generate.rand()
+        if rand <=self._success_prob:    
+            return self._n_success
+        else:
+            return 0
+
+```
 
 # Configuring Fault Injection Runs
 
