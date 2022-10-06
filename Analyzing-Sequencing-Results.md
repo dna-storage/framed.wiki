@@ -14,6 +14,43 @@ The next section will cover how the ```--params``` json file is specified.
 
 Each parameter in the json file can be specified with ```"value_lists"```, etc. just like what was done for fault injection runs. However, there is one main difference between these sequencing configuration files and fault injection configuration files which is the sequencing configuration file supports **multiple** pipeline specifications. The reason to allow for multiple pipelines is because sequencing data may come from an experiment that may pool together multiple files that used separate decoders. Thus, to get the entire set of mapping information out of the sequencing data, it is convenient to run all relevant decoders at the same time. An example of a sequencing configuration file can be found in our [examples](https://github.ncsu.edu/dna-based-storage/dnastorage/tree/main/tools/lsf/examples/sequencing) directory, which is also pasted below in the following code block:
 
-
+```python
+{
+    "file_list":[
+	{
+	    "arch": "BasicHedges",
+	    "header_version":"0.5",
+	    "encoder_params":{
+		"primer3": "TTTCCTAAAGGTCGGGGGCA", 
+		"primer5": "TCGAAGGCGACAGAAGAGTCAAGGTTC",
+		"hedges_rate":0.167,
+		"crc_type":"index",
+		"strandSizeInBytes": 86,
+		"blockSizeInBytes": 86,
+		"hedges_guesses":["value_list",200000],
+		"outerECCStrands":0,
+		"dna_length": 100000, 
+		"title": "payload",
+		"fi": true,
+		"try_reverse":false,
+		"reverse_payload":true
+	    },
+	     "header_params":{
+		 "primer3": "AAAAAAAAAAAAAAAAA", 
+		 "primer5": "AAAAAAAAAAAAAAAAA", 
+		 "hedges_rate": 0.25, 
+		 "strandSizeInBytes": 5, 
+		 "blockSizeInBytes": 100,
+		 "outerECCStrands":36,
+		 "dna_length": 400, 
+		 "title": "header", 
+		 "fi": true
+	     },
+	    "payload_header_path":"/path/to/payload/header",
+	    "header_header_path":"/path/to/header/header"
+	}
+    ]
+}
+```
 # Fault Injection Analysis of Indexed DNA
 
