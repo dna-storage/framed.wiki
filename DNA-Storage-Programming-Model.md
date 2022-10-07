@@ -42,6 +42,8 @@ When encoding information, it may be necessary to store information related to s
 ### Parallelism
 Performance is important to consider for a DNA storage encoding evaluation framework given that strands tend to be sequenced to a certain depth, lending to many copies of each strand that need to be decoded. Furthermore, a framework that can evaluate encodings through fault injection has to consider both the number of unique configurations that are to be evaluated and the number of samples of random injections that need to be performed on each configuration. Clearly, running every configuration's strands for a random fault injection sample in series would be time prohibitive, so this infrastructure allows for parallelism at 3 different levels shown by the following figure:
 
+[[https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/docs/images/parallelism.jpg]]
+
 Most of the book keeping to enable parallelism is automatically handled by the infrastructure, and the user only really needs to specify the amount of parallelism to use for fault injection run samples and decoding strands. 
 
 ### Language Considerations
