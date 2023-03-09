@@ -45,7 +45,7 @@ BasicPipeline(pf,**kwargs):
 ```
 
 ## Registering a New Pipeline Function
-The final step in writing a new pipeline before it can be used in experiments is to register it in a datastructure so that it is known to other parts of the infrastructure. This datastructure, which is a dictionary named ```FileSystemFormats```, that can be found in the [formats.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/system/formats.py) file. Given the file signature given to our ```BasicPipeline``` from before, we simply need to add an entry to the dictionary as follows. 
+The final step in writing a new pipeline before it can be used in experiments is to register it in a datastructure so that it is known to other parts of the infrastructure. This datastructure, which is a dictionary named ```FileSystemFormats```, that can be found in the [formats.py](../tree/main/dnastorage/system/formats.py) file. Given the file signature given to our ```BasicPipeline``` from before, we simply need to add an entry to the dictionary as follows. 
 
 ```python
 FileSystemFormats = {
@@ -68,7 +68,7 @@ A description of each field following the order shown is:
 
 # How to Write New Components
 
-There are a number of components that are available for immediate use in the [codec directory](https://github.ncsu.edu/dna-based-storage/dnastorage/tree/main/dnastorage/codec) of this project, and there are a number of pipelines that can be immediately used in the [builder.py file](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/arch/builder.py), but to further extend this infrastructure for your own needs you will likely need to write your own components. The following sections will go over the required inheritance and signatures for a working pipeline component that can then be imported to your pipeline function.
+There are a number of components that are available for immediate use in the [codec directory](../tree/main/dnastorage/codec) of this project, and there are a number of pipelines that can be immediately used in the [builder.py file](../tree/main/dnastorage/arch/builder.py), but to further extend this infrastructure for your own needs you will likely need to write your own components. The following sections will go over the required inheritance and signatures for a working pipeline component that can then be imported to your pipeline function.
 
 ## Class Inheritance and Required Methods
 
@@ -99,14 +99,14 @@ class MyPipelineComponent(BaseCodec, <ComponentType>):
        return buff[pos:]
 ```
 
-In general, the component must inherit from ```BaseCodec```, which is a base object that implements crucial infrastructure needed to connect components together, and it must inherit from a certain ```<ComponentType>``` which indicates what type of component is being implemented. The component's type helps the ```PipeLine``` object make sense of the ordering between components in the pipeline tuple shown before. A list of the types of components is given with a description as follows, these classes can be found in the [codec_types.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/codec_types.py) file:
+In general, the component must inherit from ```BaseCodec```, which is a base object that implements crucial infrastructure needed to connect components together, and it must inherit from a certain ```<ComponentType>``` which indicates what type of component is being implemented. The component's type helps the ```PipeLine``` object make sense of the ordering between components in the pipeline tuple shown before. A list of the types of components is given with a description as follows, these classes can be found in the [codec_types.py](../tree/main/dnastorage/codec_types.py) file:
 
 1. ```CWtoCW```: Component type that indicates that the pass will convert a Byte Strand to another Byte Strand.
 2. ```CWtoDNA```: Component type that indicates that the pass will convert a Byte Strand to a DNA strand
 3. ```DNAtoDNA```: Component type that indicates that the pass will convert DNA strand to DNA strand.
 4. ```Probe```: Component type that should not perform any real encoding/decoding. This type is reserved for analysis passes.
 
-Depending on what pass type is chosen, the behavior of the ```_encode``` and ```_decode``` methods will be different. A basic component pass will modify one of 2 attributes in the input ```strand``` variable. The ```strand``` variable will be some derived class of ```BaseDNA``` as defined in the [strand_representation.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/strand_representation.py) file. The two attributes of interest to a given pass are the ```codewords``` and ```dna_strand``` properties. The model for doing work on the input strands for a given pass is to modify the attributes, rather than returning a value. Representing strands as a class helps bundle relevant information together that just isn't the Byte Strand or the DNA strand, but it allows for other attributes to be attached to the strand making it easier to extend strands to have more information, e.g  adding flags indicating if the strand is RNA, etc. The modification rules for each component types is as follows:
+Depending on what pass type is chosen, the behavior of the ```_encode``` and ```_decode``` methods will be different. A basic component pass will modify one of 2 attributes in the input ```strand``` variable. The ```strand``` variable will be some derived class of ```BaseDNA``` as defined in the [strand_representation.py](../tree/main/dnastorage/strand_representation.py) file. The two attributes of interest to a given pass are the ```codewords``` and ```dna_strand``` properties. The model for doing work on the input strands for a given pass is to modify the attributes, rather than returning a value. Representing strands as a class helps bundle relevant information together that just isn't the Byte Strand or the DNA strand, but it allows for other attributes to be attached to the strand making it easier to extend strands to have more information, e.g  adding flags indicating if the strand is RNA, etc. The modification rules for each component types is as follows:
 
 1. ```CWtoCW```: ```codewords``` should be modified on encode and decode.
 2. ```CWtoDNA```: ```dna_strand``` should be modified on encode, and ```codewords``` should be modified on decode
@@ -156,7 +156,7 @@ The ```_decode``` method input is similar, in that the input is a nested list of
 
 ### Probes 
 
-The last type of pass that is important to know about are ```Probes```. Probes are meant to be a way to measure events that occur, especially during the decode process so that different encoding schemes can be evaluated. They shall not modify key values in the strand reference, but may **add** attributes on the fly. Utilizing python's ability to dynamically add attributes to a class allows using ```setattr``` provides the ability to easily remove and add analysis to the pipeline. Typically, probes will only need to implement their ```__init__```, ```_encode```, and ```_decode``` methods. Typically, probes are only really useful in the case of studying fault injection results, or sequencing data results since analysis is typically done during the decode pass. To give a working example of a probe, the following code block is from [probes.py](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/fi/probes.py), and demonstrates a probe that takes a snapshot of a Byte Strand during encoding. This snapshot can then be used as the ground truth to compare against after the decode process of a possibly erroneous DNA strand. This probe calculates byte-by-byte errors and aggregates information in a ```stats``` object which is dumped at the end of simulation, which will be covered in the following section.
+The last type of pass that is important to know about are ```Probes```. Probes are meant to be a way to measure events that occur, especially during the decode process so that different encoding schemes can be evaluated. They shall not modify key values in the strand reference, but may **add** attributes on the fly. Utilizing python's ability to dynamically add attributes to a class allows using ```setattr``` provides the ability to easily remove and add analysis to the pipeline. Typically, probes will only need to implement their ```__init__```, ```_encode```, and ```_decode``` methods. Typically, probes are only really useful in the case of studying fault injection results, or sequencing data results since analysis is typically done during the decode pass. To give a working example of a probe, the following code block is from [probes.py](../tree/main/dnastorage/fi/probes.py), and demonstrates a probe that takes a snapshot of a Byte Strand during encoding. This snapshot can then be used as the ground truth to compare against after the decode process of a possibly erroneous DNA strand. This probe calculates byte-by-byte errors and aggregates information in a ```stats``` object which is dumped at the end of simulation, which will be covered in the following section.
 
 
 ```python
@@ -214,7 +214,7 @@ To keep track of statistics, one needs to do the following imports:
 ```python
 from dnastorage.util.stats import *
 ```
-[In this module](https://github.ncsu.edu/dna-based-storage/dnastorage/blob/main/dnastorage/util/stats.py) is a global reference to ```dnastats```, named ```stats```. ```stats``` is the main object for storing statistics. This object is global, so there should be only 1 per process. The following data structures are able to be used to gather statistics:
+[In this module](../tree/main/dnastorage/util/stats.py) is a global reference to ```dnastats```, named ```stats```. ```stats``` is the main object for storing statistics. This object is global, so there should be only 1 per process. The following data structures are able to be used to gather statistics:
 
 1. numpy arrays
 2. basic scalars
