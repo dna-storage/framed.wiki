@@ -2,7 +2,7 @@ Analyzing sequencing data is done in 2 phases. The first phase is a new tool, co
 
 # Indexing Sequenced DNA
 
-The script that will be run to generate index maps is [```generate_seq_jobs.py```](..tree/main/tools/lsf/generate_seq_jobs.py). You can run ```python generate_seq_jobs.py --help``` to get more information on the arguments for the script. A lot of the arguments are similar to those for the fault injection script, e.g. describing what queue to submit jobs to, time to run, number of cores, etc. The two most important arguments are:
+The script that will be run to generate index maps is [```generate_seq_jobs.py```](../tree/main/tools/lsf/generate_seq_jobs.py). You can run ```python generate_seq_jobs.py --help``` to get more information on the arguments for the script. A lot of the arguments are similar to those for the fault injection script, e.g. describing what queue to submit jobs to, time to run, number of cores, etc. The two most important arguments are:
 
 ```--sequencing_path```: A single file or directory of sequencing data to analyze. If it is a directory, all of the files in this directory will be run as an individual job.
 
