@@ -7,7 +7,7 @@ Our infrastructure assumes a consistent view of how information is converted in 
 A general representation of a **DNA storage pipeline** is shown in the following figure. Here, some Packet of binary information is broken down into several Byte Strands. A **Byte Strand** is a unit of information in which all bytes contained in the unit will be encoded on the same physical DNA strand. All Byte Strands of a packet will pass through an outer encoding that may add on additional error correction Byte strands to tolerate strand drop outs as indicated by the green highlighted Byte Strand. From here, each Byte Strand is processed individually through a series of passes that we put in two separate categories. One category is the **Inner ECC** set of passes. These convert Byte Strands to new Byte Strands that may have additional error correction added in. The other category is the **Physical** set of passes, which serve two purposes. One, to convert binary information ultimately into a DNA form, and two to allow for additional functional DNA pieces to be added in, e.g. appending/prepending primers that will be used for polymerase chain reaction (PCR) or promoter sites for DNA to RNA transcription. The number of passes that are allowed in each of the 3 categories shown here are not limited, however there are some limitations on what type of algorithms will work with the outer encoding due to indexing issues as covered in **TODO: put section link here**
 
 
-[[../tree/main/docs/images/encode.jpg]]
+[[../blob/main/docs/images/encode.jpg]]
 
 
 ## Decoding
