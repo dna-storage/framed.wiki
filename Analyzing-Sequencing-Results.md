@@ -12,7 +12,7 @@ The next section will cover how the ```--params``` json file is specified.
 
 ## Sequencing Config Files
 
-Each parameter in the json file can be specified with ```"value_lists"```, etc. just like what was done for fault injection runs. However, there is one main difference between these sequencing configuration files and fault injection configuration files which is the sequencing configuration file supports **multiple** pipeline specifications. The reason to allow for multiple pipelines is because sequencing data may come from an experiment that may pool together multiple files that used separate decoders. Thus, to get the entire set of mapping information out of the sequencing data, it is convenient to run all relevant decoders at the same time. An example of a sequencing configuration file can be found in our [examples](../tree/main/tools/lsf/examples/sequencing) directory, which is also pasted below in the following code block:
+Each parameter in the json file can be specified with ```"value_lists"```, etc. just like what was done for fault injection runs. However, there is one main difference between these sequencing configuration files and fault injection configuration files which is the sequencing configuration file supports **multiple** pipeline specifications. The reason to allow for multiple pipelines is because sequencing data may come from an experiment that may pool together multiple files that used separate decoders. Thus, to get the entire set of mapping information out of the sequencing data, it is convenient to run all relevant decoders at the same time. An example of a sequencing configuration file can be found in our [examples](../tree/main/examples/sequencing) directory, which is also pasted below in the following code block:
 
 ```python
 {
@@ -67,7 +67,7 @@ The file that is likely immediately interesting to the user is ```sequencing.sta
 
 # Fault Injection Analysis of Indexed DNA
 
-The main bridge between sequencing analysis and fault injection is the ```sequencing.map.pickle``` file. This is used by a fault injection model that understands this mapping, and uses it to generate "faulty" data from a set of encoded data. Thus, the ```fault_model``` parameter needs to be modified in the fault injection configuration file, and the locations of each sequencing map need to be provided. This is shown in the following example [fault injection script](../tree/main/tools/lsf/examples/fault_injection/basic_hedges_sequencing.json) that is used to analyze sequencing data:
+The main bridge between sequencing analysis and fault injection is the ```sequencing.map.pickle``` file. This is used by a fault injection model that understands this mapping, and uses it to generate "faulty" data from a set of encoded data. Thus, the ```fault_model``` parameter needs to be modified in the fault injection configuration file, and the locations of each sequencing map need to be provided. This is shown in the following example [fault injection script](../tree/main/examples/fault_injection/basic_hedges_sequencing.json) that is used to analyze sequencing data:
 
 ```python
 {
