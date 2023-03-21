@@ -1,4 +1,4 @@
-# Overview of the dnastorage Project
+# Overview of the FrameD Project
 
 Please follow the README instructions in the main directory of this project. This will ensure that issues with enviroment setup and installation are handled before extending the infrastructure.
 
