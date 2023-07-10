@@ -160,5 +160,7 @@ The main bridge between sequencing analysis and fault injection is the ```sequen
 
 In this example, the only fields that needs to be changed is the first and second argument for the ```experiment_path``` entry of ```fault_params```. The first argument should be a path that will act as the root in search for directory names that max the given regular expression. The second argument is a regular expression that that the path name should match. This regular expression is what should be used to target a subset of sequencing data that may match a certain encoder. 
 
+Note the fault model we are using here, which is named ```sequencing_experiment```. This fault model replaces the synthetic faults that are typically used during in-silico trials with the actual raw sequenced strands itself. Thus allowing us to derive error characteristics of NGS data.
+
 After running a fault injection experiment using sequencing index data, the same exact output files will be generated as discussed previously, and thus data can be compiled and analyzed using dataframes exactly the same as well.
 
