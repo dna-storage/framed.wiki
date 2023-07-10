@@ -98,6 +98,36 @@ class IndexDistribution(BaseCodec,Probe):
         stats.register_file(self._seq_map,"sequencing.map")
         IndexDistribution.probe_id+=1
 
+    def _encode(self,s):
+        stats.inc(self._total_indexes_encode)
+        stats.inc(self._index_dist_probe_key_encode,dflt=dict(),coords=s.index_ints)
+        setattr(s,self._initial_index_ints_attr,copy.copy(s.index_ints)) #take a snapshot of the indices
+        return s
+
+    def _decode(self,s):
+        #if hasattr(s,self._initial_index_ints_attr):
+        #    stats.inc(self._ideal_index_dist_attr,dflt=dict(),coords=getattr(s,self._initial_index_ints_attr))
+        #pipeline doesn't make index_ints until AFTER the whole inner CW to CW cascade runs, do our own translation for now
+        try:
+            index_ints = tuple(unpack_bytes_to_indexes(s.codewords[0:s.index_bytes],s.index_bit_set))
+        except Exception as e:
+            stats.inc(self._total_indexes_lost)
+            return s
+        if self._prefix_to_match != index_ints[:len(self._prefix_to_match)]:
+            stats.inc(self._total_indexes_lost_barcode_mismatch)
+        else:
+            stats.inc(self._total_indexes_decode)
+            stats.inc(self._index_dist_probe_key_decode,dflt=dict(),coords=index_ints)
+            #if the strand we are seeing is from sequencing, record its index
+            if hasattr(s,"record_id"): 
+                stats[self._seq_map][s.record_id]=index_ints
+            if hasattr(s,self._initial_index_ints_attr):
+                if index_ints == tuple(getattr(s,self._initial_index_ints_attr)):
+                    stats.inc(self._correct_key)
+                else:
+                    stats.inc(self._incorrect_key)
+        return s
+
 
 ```
 
