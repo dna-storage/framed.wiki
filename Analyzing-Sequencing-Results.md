@@ -71,7 +71,6 @@ A sequencing ```sequencing.map``` is not seomthing FrameD inherently knows how t
 
 ```python
 class IndexDistribution(BaseCodec,Probe):
-    #This probe should be placed after a single strand codec so that analysis can be performed 
     probe_id=0
     def __init__(self,probe_name="",CodecObj=None,prefix_to_match=tuple()):
         BaseCodec.__init__(self,CodecObj)
@@ -79,34 +78,13 @@ class IndexDistribution(BaseCodec,Probe):
             self.name = "index_dist_probe_{}".format(IndexDistribution.probe_id)
         else:
             self.name = probe_name
-        #stats collected during encoding, gives baseline
-        self._index_dist_probe_key_encode = "{}::index_dist_encode".format(self.name)
-        self._total_indexes_encode = "{}::total_indexes_encode".format(self.name)
-        #stats collected during decoding, measures reality
-        self._index_dist_probe_key_decode = "{}::index_dist_decode".format(self.name)
-        self._total_indexes_decode = "{}::total_indexes_decode".format(self.name)
-        self._total_indexes_lost = "{}::total_indexes_lost".format(self.name)
-        self._total_indexes_lost_barcode_mismatch = "{}::total_indexes_lost_barcode_mismatch".format(self.name)
-        self._seq_map = "{}::seq_map".format(self.name)
-        stats[self._seq_map]={}
-        self._prefix_to_match = prefix_to_match
-        self._correct_key="{}::correct_indexes".format(self.name)
-        self._incorrect_key="{}::incorrect_indexes".format(self.name)
-        self._initial_index_ints_attr = "{}::initial_index_attribute".format(self.name)
         #register sequencing mappings
         self._ideal_index_dist_attr = stats.get_next_name("{}::ideal_decode_dist".format(self.name))
         stats.register_file(self._seq_map,"sequencing.map")
         IndexDistribution.probe_id+=1
 
-    def _encode(self,s):
-        stats.inc(self._total_indexes_encode)
-        stats.inc(self._index_dist_probe_key_encode,dflt=dict(),coords=s.index_ints)
-        setattr(s,self._initial_index_ints_attr,copy.copy(s.index_ints)) #take a snapshot of the indices
-        return s
 
     def _decode(self,s):
-        #if hasattr(s,self._initial_index_ints_attr):
-        #    stats.inc(self._ideal_index_dist_attr,dflt=dict(),coords=getattr(s,self._initial_index_ints_attr))
         #pipeline doesn't make index_ints until AFTER the whole inner CW to CW cascade runs, do our own translation for now
         try:
             index_ints = tuple(unpack_bytes_to_indexes(s.codewords[0:s.index_bytes],s.index_bit_set))
@@ -117,18 +95,10 @@ class IndexDistribution(BaseCodec,Probe):
             stats.inc(self._total_indexes_lost_barcode_mismatch)
         else:
             stats.inc(self._total_indexes_decode)
-            stats.inc(self._index_dist_probe_key_decode,dflt=dict(),coords=index_ints)
             #if the strand we are seeing is from sequencing, record its index
             if hasattr(s,"record_id"): 
                 stats[self._seq_map][s.record_id]=index_ints
-            if hasattr(s,self._initial_index_ints_attr):
-                if index_ints == tuple(getattr(s,self._initial_index_ints_attr)):
-                    stats.inc(self._correct_key)
-                else:
-                    stats.inc(self._incorrect_key)
         return s
-
-
 ```
 
 
