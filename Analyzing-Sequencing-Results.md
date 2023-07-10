@@ -69,6 +69,8 @@ The file that is likely immediately interesting to the user is ```sequencing.sta
 
 A sequencing ```sequencing.map``` is not seomthing FrameD inherently knows how to generate. Thus, a user must include a probe that has support for generating such a file. The most basic method is to check the decoded index of a strand and then write down the index and what fastq ID it pairs with. This is done in the following code, which is a snippet from a class provided as a probe in this code base. During initialization of ```IndexDistribution``` we register a "sequencing.map" file to be output from simulation that has an associated statistic. The stored statistic is tracked as a dictionary because a dictionary allows us to associated each fastq ID with an index. Then, during decoding, when an index successfully decodes we make the pairing between index and fastq ID. Note the ```if hasattr(s,"record_id")``` statement, if a strand is from sequencing data the attribute `record_id` should be set for the strand to its unique ID given by sequencing.
 
+This is just one way a mapping can be generated. One can write other forms of mapping for different purposes. For example, one may want to map based on the best base-alignment of a sequenced strand against a set of ground truth strands. As long as the user knows the index integers that are assigned to the ground truth strand during encoding, this should be easily accomplished following the given example with a simple input file for the probe that contains this ground truth information. 
+
 ```python
 class IndexDistribution(BaseCodec,Probe):
     probe_id=0
