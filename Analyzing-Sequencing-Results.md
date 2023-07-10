@@ -65,6 +65,43 @@ The organization of data output from sequencing analysis is similar to fault inj
 
 The file that is likely immediately interesting to the user is ```sequencing.stats``` which provides a broad overview of how many sequencing strands were imported, how many strands were able to be indexed, and where the strands were filtered out if any. The mapping files, while important, are more of a intermediate data output for doing fault injection analysis.
 
+### Generating a Sequencing Map
+
+A sequencing ```sequencing.map``` is not seomthing FrameD inherently knows how to generate. Thus, a user must include a probe that has support for generating such a file. The most basic method is to check the decoded index of a strand and then write down the index and what fastq ID it pairs with. This is done in the following code, which is included in this code base's set of probes.
+
+```python
+class IndexDistribution(BaseCodec,Probe):
+    #This probe should be placed after a single strand codec so that analysis can be performed 
+    probe_id=0
+    def __init__(self,probe_name="",CodecObj=None,prefix_to_match=tuple()):
+        BaseCodec.__init__(self,CodecObj)
+        if probe_name=="":
+            self.name = "index_dist_probe_{}".format(IndexDistribution.probe_id)
+        else:
+            self.name = probe_name
+        #stats collected during encoding, gives baseline
+        self._index_dist_probe_key_encode = "{}::index_dist_encode".format(self.name)
+        self._total_indexes_encode = "{}::total_indexes_encode".format(self.name)
+        #stats collected during decoding, measures reality
+        self._index_dist_probe_key_decode = "{}::index_dist_decode".format(self.name)
+        self._total_indexes_decode = "{}::total_indexes_decode".format(self.name)
+        self._total_indexes_lost = "{}::total_indexes_lost".format(self.name)
+        self._total_indexes_lost_barcode_mismatch = "{}::total_indexes_lost_barcode_mismatch".format(self.name)
+        self._seq_map = "{}::seq_map".format(self.name)
+        stats[self._seq_map]={}
+        self._prefix_to_match = prefix_to_match
+        self._correct_key="{}::correct_indexes".format(self.name)
+        self._incorrect_key="{}::incorrect_indexes".format(self.name)
+        self._initial_index_ints_attr = "{}::initial_index_attribute".format(self.name)
+        #register sequencing mappings
+        self._ideal_index_dist_attr = stats.get_next_name("{}::ideal_decode_dist".format(self.name))
+        stats.register_file(self._seq_map,"sequencing.map")
+        IndexDistribution.probe_id+=1
+
+
+```
+
+
 # Fault Injection Analysis of Indexed DNA
 
 The main bridge between sequencing analysis and fault injection is the ```sequencing.map.pickle``` file. This is used by a fault injection model that understands this mapping, and uses it to generate "faulty" data from a set of encoded data. Thus, the ```fault_model``` parameter needs to be modified in the fault injection configuration file, and the locations of each sequencing map need to be provided. This is shown in the following example [fault injection script](../tree/main/examples/wiki_examples/fault_injection/basic_hedges_sequencing.json) that is used to analyze sequencing data:
