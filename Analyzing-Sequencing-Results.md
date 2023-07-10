@@ -67,7 +67,7 @@ The file that is likely immediately interesting to the user is ```sequencing.sta
 
 ### Generating a Sequencing Map
 
-A sequencing ```sequencing.map``` is not seomthing FrameD inherently knows how to generate. Thus, a user must include a probe that has support for generating such a file. The most basic method is to check the decoded index of a strand and then write down the index and what fastq ID it pairs with. This is done in the following code, which is included in this code base's set of probes.
+A sequencing ```sequencing.map``` is not seomthing FrameD inherently knows how to generate. Thus, a user must include a probe that has support for generating such a file. The most basic method is to check the decoded index of a strand and then write down the index and what fastq ID it pairs with. This is done in the following code, which is a snippet from a class provided as a probe in this code base. During initialization of ```IndexDistribution``` we register a "sequencing.map" file to be output from simulation that has an associated statistic. The stored statistic is tracked as a dictionary because a dictionary allows us to associated each fastq ID with an index. Then, during decoding, when an index successfully decodes we make the pairing between index and fastq ID. Note the ```if hasattr(s,"record_id")``` statement, if a strand is from sequencing data the attribute `record_id` should be set for the strand to its unique ID given by sequencing.
 
 ```python
 class IndexDistribution(BaseCodec,Probe):
@@ -78,12 +78,11 @@ class IndexDistribution(BaseCodec,Probe):
             self.name = "index_dist_probe_{}".format(IndexDistribution.probe_id)
         else:
             self.name = probe_name
-        #register sequencing mappings
         self._ideal_index_dist_attr = stats.get_next_name("{}::ideal_decode_dist".format(self.name))
-        stats.register_file(self._seq_map,"sequencing.map")
+        self._seq_map = "{}::seq_map".format(self.name) #create name for statistic that will be dumped to "sequencing.map"
+        stats[self._seq_map]={} #dictionary statistic to track mapping between index and fastq ID
+        stats.register_file(self._seq_map,"sequencing.map") #register "sequencing.map" file
         IndexDistribution.probe_id+=1
-
-
     def _decode(self,s):
         #pipeline doesn't make index_ints until AFTER the whole inner CW to CW cascade runs, do our own translation for now
         try:
