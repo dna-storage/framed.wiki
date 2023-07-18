@@ -164,3 +164,75 @@ Note the fault model we are using here, which is named ```sequencing_experiment`
 
 After running a fault injection experiment using sequencing index data, the same exact output files will be generated as discussed previously, and thus data can be compiled and analyzed using dataframes exactly the same as well.
 
+
+# Walkthrough Example Analyzing Sequencing Data
+
+In this section we provide an end-to-end example of how to perform fault injection analysis on NGS data.
+
+Assume we have a directory structure as such:
+
+```
+/
+ NGS_DATA/
+  set1_run1.fastq
+  set1_run2.fastq
+  set2_run1.fastq
+ framed/
+  tools/
+   lsf/
+    config/
+     seq.json
+     fi.json
+```
+
+In this example ```/NGS_DATA``` is a directory which contains a suite of fastq results from sequencing. For the sake of example we assume that this set of data has 2 subsets prefixed with ```set1/2```. To make the example easier, we assume the user has changed their working directory to ```/framed/tools/lsf/```, where there is a sub-directory named ```config``` that includes 2 jsons, one for sequencing the other for fault injection.
+
+An example first command that can be issued for NGS analysis is the following:
+
+```
+python generate_seq_jobs.py --dump_dir `pwd` --params /framed/tools/lsf/configs/seq.json  --sequencing_path /NGS_DATA/   --sequencing_regex "set1.+"  ... 
+
+```
+This command has a ```params``` argument to point to the pipeline specification to use, a ```sequencing_path``` argument to point to the NGS data to analyze, and a ```sequencing_regex``` parameter. This final parameter is optional, but proves to be useful frequently. Typically, when sequencing experiments are performed, multiple experiments that may be loosely related are pooled together into a single run. Thus, strands related to each experiment are uniquely tagged so they can be separated into their respective fastq file. To make data organization easier, the user can allow all of these fastqs to occupy the same directory and filtering the application of the desired pipeline can be done with the regex option that only picks files that match the input string. So, in this scenario, only jobs prefixed with `set1` are run. 
+
+After running the previous command, you should now have a directory structure that looks something like:
+
+```
+/
+ NGS_DATA/
+  set1_run1.fastq
+  set1_run2.fastq
+  set2_run1.fastq
+ framed/
+  tools/
+   lsf/
+    config/
+     seq.json
+     fi.json
+    NGS_DATA/
+     unique_set1_run1_path/
+      sequencing.map
+      sequencing_data_link
+     unique_set2_run1_path/
+      sequencing.map
+      sequencing_data_link
+```
+
+The tool we ran created a directory ```NGS_DATA``` in our working directory, and created 2 sub-paths each unique to each fastq file. Under each path is a ```sequencing.map``` and ```sequencing_data_link``` file. The former provides the mapping discussed earlier, linking each fastq read to a strand's index. The latter provides a soft link to the fastq file that was analyzed. The reason to include this link is to allow the directory for each fastq to include every piece of information relevant to the analysis which makes writing fault injection support easier.
+
+The last command is a fault injection command that should have a config file set up to ingest the mapping files and should look like:
+
+```
+python generate_fi_jobs.py --params /framed/tools/lsf/configs/fi.json  ... 
+```
+
+Where ```fi.json``` should utilize the fault module ```"fault_model":"sequencing_experiment"``` as previously discussed which already supports the directory structure of the results of running the sequencing analysis.
+
+
+
+
+
+
+
+
+
